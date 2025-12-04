@@ -2,6 +2,8 @@ import { TabManager } from './modules/tabManager.js';
 import { GrammarChecker } from './modules/grammar.js';
 import { Translator } from './modules/translation.js';
 import { AiChat } from './modules/aiChat.js';
+import { History } from './modules/history.js';
+import { HistoryModal } from './modules/historyModal.js';
 import { StorageService } from './utils/storage.js';
 import { SettingsManager } from './utils/settings.js';
 import { 
@@ -64,8 +66,14 @@ class Sidebar {
         // Initialize tab manager
         this.tabManager = new TabManager();
         
+        // Initialize history modal
+        this.historyModal = new HistoryModal();
+        
+        // Initialize history module (only for grammar checker)
+        this.history = new History(this.historyModal);
+        
         // Initialize feature modules
-        this.grammarChecker = new GrammarChecker();
+        this.grammarChecker = new GrammarChecker(this.history);
         this.translator = new Translator();
         this.aiChat = new AiChat();
 
@@ -323,7 +331,7 @@ async function b(){
     }
 }
 
-chrome.runtime.onMessage.addListener((a,v,d)=>{if(a.action==="updateSidebarText"){const n=document.getElementById(r.INPUT_TEXT),i=document.getElementById(r.RESULT_CONTAINER);if(n){const I=n.value.trim(),g=document.getElementById(r.RESULT);I&&!i.classList.contains("hidden")&&g&&g.textContent&&saveToHistory(I,g.textContent),n.value=a.text,i&&i.classList.add("hidden")}}return!0});
+chrome.runtime.onMessage.addListener((msg)=>{if(msg.action==="updateSidebarText"){const n=document.getElementById(r.INPUT_TEXT),i=document.getElementById(r.RESULT_CONTAINER);if(n){const I=n.value.trim(),g=document.getElementById(r.RESULT);I&&!i.classList.contains("hidden")&&g&&g.textContent&&saveToHistory(I,g.textContent),n.value=msg.text,i&&i.classList.add("hidden")}}return!0});
 
 document.addEventListener("DOMContentLoaded",()=>{chrome.storage.local.get([L.API_KEY],a=>{a[L.API_KEY]||_()}),chrome.storage.local.get(["selectedText"],a=>{a.selectedText&&(document.getElementById(r.INPUT_TEXT).value=a.selectedText,chrome.storage.local.remove(["selectedText"]))}),b()});
 

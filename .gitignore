@@ -1,4 +1,18 @@
 node_modules
-dist
+dist/
+build
+.vscode
 .DS_Store
 .env
+.env.local
+.env.development.local
+.env.production.local
+
+# Extension private keys - DO NOT COMMIT
+# These keys ensure stable extension IDs across Chrome updates
+private-key-dev.pem
+private-key-prod.pem
+*.pem
+
+# Local documentation and notes (not tracked in git)
+__IGNORE__/

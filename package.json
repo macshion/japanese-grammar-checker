@@ -1,20 +1,16 @@
 {
   "name": "japanese-grammar-checker",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "A Japanese grammar checker and translation tool",
   "type": "module",
   "license": "MIT",
   "scripts": {
-    "dev": "vite",
-    "build": "vite build",
     "lint": "eslint .",
-    "preview": "vite preview",
-    "build:extension": "vite build --config vite.config.extension.js",
-    "build:extension:dev": "cross-env BUILD_ENV=development vite build --config vite.config.extension.js",
-    "build:extension:prod": "vite build --config vite.config.extension.js",
-    "build:all": "npm run build:extension:dev && npm run build:extension:prod",
-    "clean": "rimraf dist dist-dev",
+    "build:dev": "cross-env BUILD_ENV=development vite build --config vite.config.extension.js",
+    "build:prod": "vite build --config vite.config.extension.js",
+    "build:all": "npm run build:dev && npm run build:prod",
+    "clean": "rimraf dist",
     "clean:build": "npm run clean && npm run build:all",
     "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js",
     "test:watch": "node --experimental-vm-modules node_modules/jest/bin/jest.js --watch",
@@ -34,6 +30,7 @@
     "jest-environment-jsdom": "^29.7.0",
     "postcss": "^8.4.35",
     "rimraf": "^5.0.10",
+    "sharp": "^0.34.5",
     "tailwindcss": "^3.4.1",
     "vite": "^6.2.0"
   },
@@ -68,5 +65,8 @@
     "transformIgnorePatterns": [
       "node_modules/(?!(source-map)/)"
     ]
+  },
+  "dependencies": {
+    "marked": "^17.0.1"
   }
 }

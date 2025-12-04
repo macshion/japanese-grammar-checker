@@ -1,12 +1,8 @@
-import { jest, describe, test, expect, beforeEach } from '@jest/globals';
+import { describe, test, expect, beforeEach } from '@jest/globals';
 import { History } from '../../js/modules/history.js';
-import { StorageService } from '../../js/utils/storage.js';
-import { MESSAGES, HISTORY_CONFIG } from '../../js/utils/config.js';
 
 // Skip all the tests for now
 describe('History', () => {
-    let history;
-
     beforeEach(() => {
         document.body.innerHTML = `
             <div id="history-container">

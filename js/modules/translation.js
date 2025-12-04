@@ -1,6 +1,6 @@
 import { ApiService } from '../utils/api.js';
 import { StorageService } from '../utils/storage.js';
-import { UI_ELEMENTS, MESSAGES, LANGUAGE_CONFIG, HISTORY_CONFIG } from '../utils/config.js';
+import { UI_ELEMENTS, MESSAGES, LANGUAGE_CONFIG, HISTORY_CONFIG, API_CONFIG } from '../utils/config.js';
 
 export class Translator {
     constructor() {
@@ -21,6 +21,7 @@ export class Translator {
         this.resultContainer = document.getElementById(UI_ELEMENTS.TRANSLATION_RESULT_CONTAINER);
         this.result = document.getElementById(UI_ELEMENTS.TRANSLATION_RESULT);
         this.copyButton = document.getElementById(UI_ELEMENTS.TRANSLATION_COPY_BUTTON);
+        this.charCount = document.getElementById('translationCharCount');
     }
 
     initializeLanguageOptions() {
@@ -58,6 +59,7 @@ export class Translator {
         // Show/hide clear button based on input
         this.inputText.addEventListener('input', () => {
             this.updateClearButtonVisibility();
+            this.updateCharCount();
         });
 
         // Translate button functionality
@@ -114,6 +116,20 @@ export class Translator {
         this.clearButton.style.display = this.inputText.value.length > 0 ? 'flex' : 'none';
     }
 
+    updateCharCount() {
+        const currentLength = this.inputText.value.length;
+        const maxLength = API_CONFIG.MAX_INPUT_LENGTH;
+        this.charCount.textContent = `${currentLength} / ${maxLength}文字`;
+        
+        if (currentLength > maxLength * 0.9) {
+            this.charCount.style.color = '#ef4444';
+        } else if (currentLength > maxLength * 0.75) {
+            this.charCount.style.color = '#f59e0b';
+        } else {
+            this.charCount.style.color = '#6b7280';
+        }
+    }
+
     getLanguageName(code) {
         return LANGUAGE_CONFIG.LANGUAGES[code] || code;
     }
@@ -122,6 +138,15 @@ export class Translator {
         const text = this.inputText.value.trim();
         if (!text) {
             alert(MESSAGES.EMPTY_INPUT);
+            return;
+        }
+
+        // Check text length
+        if (text.length > API_CONFIG.MAX_INPUT_LENGTH) {
+            const message = MESSAGES.TEXT_TOO_LONG
+                .replace('{max}', API_CONFIG.MAX_INPUT_LENGTH)
+                .replace('{current}', text.length);
+            alert(message);
             return;
         }
 
@@ -146,14 +171,7 @@ export class Translator {
             this.result.textContent = response;
             this.resultContainer.classList.remove('hidden');
 
-            // Save to history
-            await this.storageService.addToHistory({
-                type: HISTORY_CONFIG.TYPES.TRANSLATION,
-                originalText: text,
-                translatedText: response,
-                sourceLanguage: sourceLang,
-                targetLanguage: targetLang
-            });
+            // Note: History is only saved for grammar check, not for translation
 
         } catch (error) {
             this.result.textContent = `${MESSAGES.ERROR_PREFIX}${error.message}`;

@@ -1,7 +1,5 @@
-import { jest, describe, test, expect, beforeEach } from '@jest/globals';
+import { jest, describe, test, expect, beforeEach } from '@jest/globalThis.s';
 import { Translator } from '../../js/modules/translation.js';
-import { ApiService } from '../../js/utils/api.js';
-import { StorageService } from '../../js/utils/storage.js';
 import { MESSAGES, LANGUAGE_CONFIG, HISTORY_CONFIG, UI_ELEMENTS } from '../../js/utils/config.js';
 
 // Direct mocks for ApiService and StorageService
@@ -134,17 +132,17 @@ describe('Translator', () => {
             sourceSelect.value = 'invalid';
             targetSelect.value = 'en';
 
-            global.alert = jest.fn();
+            globalThis.alert = jest.fn();
             const result = translator.validateLanguageSelection();
 
             expect(result).toBe(false);
-            expect(global.alert).toHaveBeenCalledWith(MESSAGES.INVALID_LANGUAGE);
+            expect(globalThis.alert).toHaveBeenCalledWith(MESSAGES.INVALID_LANGUAGE);
         });
     });
 
     describe('translate', () => {
         beforeEach(() => {
-            global.alert = jest.fn();
+            globalThis.alert = jest.fn();
         });
 
         test('should handle empty input', async () => {
@@ -153,7 +151,7 @@ describe('Translator', () => {
 
             await translator.translate();
 
-            expect(global.alert).toHaveBeenCalledWith(MESSAGES.EMPTY_INPUT);
+            expect(globalThis.alert).toHaveBeenCalledWith(MESSAGES.EMPTY_INPUT);
             expect(mockTranslate).not.toHaveBeenCalled();
         });
 

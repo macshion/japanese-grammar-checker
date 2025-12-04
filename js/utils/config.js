@@ -2,11 +2,13 @@
 export const API_CONFIG = {
     ENDPOINT: 'https://api.openai.com/v1/chat/completions',
     MODEL_CONFIG: {
-        model: 'gpt-3.5-turbo',
+        model: import.meta.env.VITE_OPENAI_API_MODEL || 'gpt-4o-mini',
         temperature: 0.7,
-        max_tokens: 1000
+        max_tokens: 8000  // Increased from 5000 to handle longer texts
     },
-    API_KEY: 'apiKey'
+    API_KEY_STORAGE_NAME: 'apiKey',  // Storage key name for API key
+    TIMEOUT: 60000,  // API request timeout in milliseconds (60 seconds)
+    MAX_INPUT_LENGTH: 10000  // Maximum input text length in characters
 };
 
 // Storage Configuration
@@ -16,11 +18,11 @@ export const STORAGE_CONFIG = {
         HISTORY: 'history',
         ACTIVE_TAB: 'activeTab'
     },
-    MAX_HISTORY_ITEMS: 50
+    MAX_HISTORY_ITEMS: 200  // Reduced from 5000 to prevent performance issues
 };
 
-// Development mode - 用于区分开发版和生产版
-export const IS_DEV_MODE = document.title.includes('DEV');
+// Development mode - injected by Vite during build
+export const IS_DEV_MODE = import.meta.env.VITE_BUILD_ENV === 'development';
 
 // Storage keys with environment prefix
 export const getStorageKey = (key) => {
@@ -42,6 +44,8 @@ export const LANGUAGE_CONFIG = {
 
 // History Configuration
 export const HISTORY_CONFIG = {
+    MAX_ITEMS: 200,  // Maximum history items
+    WARNING_INTERVAL: 50,  // Show warning every 50 items after reaching limit
     TYPES: {
         GRAMMAR: 'grammar',
         TRANSLATION: 'translation',
@@ -99,11 +103,13 @@ export const UI_ELEMENTS = {
 export const MESSAGES = {
     // Input validation
     EMPTY_INPUT: 'テキストを入力してください。',
+    TEXT_TOO_LONG: 'テキストが長すぎます。{max}文字以内で入力してください。（現在: {current}文字）',
     INVALID_LANGUAGE: '無効な言語が選択されています。',
     
     // API errors
     ERROR_PREFIX: 'エラーが発生しました: ',
     API_ERROR: 'APIリクエストに失敗しました: ',
+    API_TIMEOUT: 'APIリクエストがタイムアウトしました。テキストを短くするか、しばらく待ってから再度お試しください。',
     NETWORK_ERROR: 'ネットワークエラーが発生しました。',
     API_KEY_MISSING: 'APIキーが設定されていません。設定画面から設定してください。',
     

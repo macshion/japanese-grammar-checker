@@ -21,6 +21,10 @@ export class ApiService {
         }
 
         try {
+            // Create an AbortController for timeout
+            const controller = new AbortController();
+            const timeoutId = setTimeout(() => controller.abort(), API_CONFIG.TIMEOUT);
+
             const response = await fetch(this.API_ENDPOINT, {
                 method: 'POST',
                 headers: {
@@ -30,8 +34,29 @@ export class ApiService {
                 body: JSON.stringify({
                     ...this.MODEL_CONFIG,
                     messages: messages
-                })
+                }),
+                signal: controller.signal
             });
+
+            clearTimeout(timeoutId);
+
+            // Check HTTP status code
+            if (!response.ok) {
+                const errorData = await response.json().catch(() => ({}));
+                
+                if (response.status === 401) {
+                    throw new Error('APIキーが無効です。設定画面で正しいAPIキーを設定してください。');
+                } else if (response.status === 429) {
+                    throw new Error('API利用制限に達しました。しばらく待ってから再度お試しください。');
+                } else if (response.status === 500) {
+                    throw new Error('OpenAIサーバーでエラーが発生しました。しばらく待ってから再度お試しください。');
+                } else if (response.status === 503) {
+                    throw new Error('OpenAIサービスが一時的に利用できません。しばらく待ってから再度お試しください。');
+                } else {
+                    const errorMessage = errorData.error?.message || `HTTPエラー: ${response.status}`;
+                    throw new Error(`APIエラー: ${errorMessage}`);
+                }
+            }
 
             const data = await response.json();
             if (data.error) {
@@ -40,6 +65,15 @@ export class ApiService {
 
             return data.choices[0].message.content;
         } catch (error) {
+            // Handle timeout specifically
+            if (error.name === 'AbortError') {
+                throw new Error('APIリクエストがタイムアウトしました。テキストを短くするか、しばらく待ってから再度お試しください。');
+            }
+            
+            // Re-throw with more context if it's not already formatted
+            if (error.message.startsWith('API')) {
+                throw error;
+            }
             throw new Error(`API呼び出しエラー: ${error.message}`);
         }
     }

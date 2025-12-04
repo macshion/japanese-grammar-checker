@@ -7,10 +7,15 @@ export class SettingsManager {
 
     /**
      * Export all settings to a JSON file
+     * Includes API key, history, and all other settings
      */
     async exportSettings() {
         try {
             const data = await this.storageService.exportAllSettings();
+            
+            // Check if API key is included
+            const hasApiKey = data.settings && data.settings.apiKey;
+            
             const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
             const url = URL.createObjectURL(blob);
             
@@ -27,6 +32,13 @@ export class SettingsManager {
                 URL.revokeObjectURL(url);
             }, 100);
             
+            // Inform user about API key backup
+            if (hasApiKey) {
+                setTimeout(() => {
+                    alert('設定をエクスポートしました。\n\n⚠️ このファイルにはAPIキーが含まれています。安全な場所に保管してください。\n\nChrome更新後にAPIキーが消えた場合は、このファイルからインポートできます。');
+                }, 200);
+            }
+            
             return true;
         } catch (error) {
             console.error('Failed to export settings:', error);
@@ -36,6 +48,7 @@ export class SettingsManager {
 
     /**
      * Import settings from a JSON file
+     * Restores API key, history, and all other settings
      * @param {File} file - The JSON file containing settings
      */
     async importSettings(file) {
@@ -46,7 +59,19 @@ export class SettingsManager {
                 reader.onload = async (event) => {
                     try {
                         const data = JSON.parse(event.target.result);
+                        
+                        // Check if data contains API key
+                        const hasApiKey = data.settings && data.settings.apiKey;
+                        
                         await this.storageService.importAllSettings(data);
+                        
+                        // Inform user about successful import
+                        if (hasApiKey) {
+                            alert('設定をインポートしました。\n\n✅ APIキーが復元されました。\n\n拡張機能を再読み込みしてください。');
+                        } else {
+                            alert('設定をインポートしました。\n\n⚠️ このファイルにはAPIキーが含まれていません。別途設定してください。');
+                        }
+                        
                         resolve(true);
                     } catch (error) {
                         reject(error);
