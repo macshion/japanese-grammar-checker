@@ -1,8 +1,8 @@
-import { jest } from '@jest/globals';
+import { jest, beforeEach } from '@jest/globals';
 import '@testing-library/jest-dom';
 
 // Mock Chrome API
-global.chrome = {
+globalThis.chrome = {
   storage: {
     local: {
       get: jest.fn((keys, callback) => {

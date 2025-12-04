@@ -33,13 +33,14 @@
 
         <!-- Grammar Check Tab -->
         <div class="tab-content active" id="grammar-tab">
-            <div class="input-container">
-                <textarea id="inputText" placeholder="ここに日本語を入力してください..."></textarea>
-                <button id="clearButton" class="icon-button" title="入力をクリア">
-                    ✕
+            <textarea id="inputText" placeholder="ここに日本語を入力してください..." maxlength="10000"></textarea>  
+            <div class="char-count" id="grammarCharCount">0 / 10000文字</div>
+            <div class="button-container">
+              <button id="checkButton">チェック</button>
+              <button id="clearButton" class="cancel-button" title="入力をクリア">
+                    ✕ 重置
                 </button>
             </div>
-            <button id="checkButton">チェック</button>
             <div id="loadingSpinner" class="hidden">
                 <div class="spinner"></div>
             </div>
@@ -50,16 +51,42 @@
                     <span class="copied-text">Copied!</span>
                 </button>
             </div>
+            
+            <!-- History section (only for grammar check) -->
+            <div id="historyContainer" class="history-container">
+                <div class="history-header">
+                    <h3>履歴</h3>
+                    <div class="history-menu">
+                        <button id="historyMenuButton" class="menu-button" title="履歴メニュー">
+                            ⋮
+                        </button>
+                        <div id="historyMenuDropdown" class="dropdown-menu hidden">
+                            <button id="history-import-button" class="dropdown-item">
+                                <span class="menu-icon">📥</span>
+                                <span class="menu-text">履歴をインポート</span>
+                            </button>
+                            <button id="history-export-button" class="dropdown-item">
+                                <span class="menu-icon">📤</span>
+                                <span class="menu-text">履歴をエクスポート</span>
+                            </button>
+                            <button id="history-clear-button" class="dropdown-item">
+                                <span class="menu-icon">🗑️</span>
+                                <span class="menu-text">履歴を削除</span>
+                            </button>
+                        </div>
+                    </div>
+                    <input type="file" id="history-import-file" accept=".json" class="hidden">
+                </div>
+                <!-- Filter container (hidden, only for grammar type) -->
+                <div id="history-filter-container" class="history-filter-container" style="display: none;"></div>
+                <ul id="history-list" class="history-list"></ul>
+            </div>
         </div>
 
         <!-- Translation Tab -->
         <div class="tab-content" id="translation-tab">
-            <div class="input-container">
-                <textarea id="translationInput" placeholder="翻訳したいテキストを入力してください..."></textarea>
-                <button id="clearTranslationButton" class="icon-button" title="入力をクリア">
-                    ✕
-                </button>
-            </div>
+            <textarea id="translationInput" placeholder="翻訳したいテキストを入力してください..." maxlength="10000"></textarea>
+            <div class="char-count" id="translationCharCount">0 / 10000文字</div>
             <div class="translation-options">
                 <select id="sourceLanguage">
                     <option value="ja">日本語</option>
@@ -74,7 +101,12 @@
                     <option value="ko">韓国語</option>
                 </select>
             </div>
+            <div class="button-container">
             <button id="translateButton">翻訳</button>
+            <button id="clearTranslationButton" class="cancel-button" title="入力をクリア">
+                    ✕ 重置
+            </button>
+            </div>
             <div id="translationLoadingSpinner" class="hidden">
                 <div class="spinner"></div>
             </div>
@@ -89,13 +121,14 @@
 
         <!-- AI Chat Tab -->
         <div class="tab-content" id="ai-chat-tab">
-            <div class="input-container">
-                <textarea id="aiChatInput" placeholder="AIに質問してください..."></textarea>
-                <button id="clearAiChatButton" class="icon-button" title="入力をクリア">
+            <textarea id="aiChatInput" placeholder="AIに質問してください..." maxlength="10000"></textarea>
+            <div class="char-count" id="aiChatCharCount">0 / 10000文字</div>
+            <div class="button-container">
+              <button id="sendAiChatButton">送信</button>
+              <button id="clearAiChatButton" class="icon-button" title="入力をクリア">
                     ✕
                 </button>
             </div>
-            <button id="sendAiChatButton">送信</button>
             <div id="aiChatLoadingSpinner" class="hidden">
                 <div class="spinner"></div>
             </div>
@@ -106,34 +139,6 @@
                     <span class="copied-text">Copied!</span>
                 </button>
             </div>
-        </div>
-        
-        <!-- History section (shared across all tabs) -->
-        <div id="historyContainer" class="history-container">
-            <div class="history-header">
-                <h3>履歴</h3>
-                <div class="history-menu">
-                    <button id="historyMenuButton" class="menu-button" title="履歴メニュー">
-                        ⋮
-                    </button>
-                    <div id="historyMenuDropdown" class="dropdown-menu hidden">
-                        <button id="history-import-button" class="dropdown-item">
-                            <span class="menu-icon">📥</span>
-                            <span class="menu-text">履歴をインポート</span>
-                        </button>
-                        <button id="history-export-button" class="dropdown-item">
-                            <span class="menu-icon">📤</span>
-                            <span class="menu-text">履歴をエクスポート</span>
-                        </button>
-                        <button id="history-clear-button" class="dropdown-item">
-                            <span class="menu-icon">🗑️</span>
-                            <span class="menu-text">履歴を削除</span>
-                        </button>
-                    </div>
-                </div>
-                <input type="file" id="history-import-file" accept=".json" class="hidden">
-            </div>
-            <ul id="history-list" class="history-list"></ul>
         </div>
     </div>
 

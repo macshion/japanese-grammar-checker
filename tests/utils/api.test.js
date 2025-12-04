@@ -1,6 +1,6 @@
 import { jest, describe, test, expect, beforeEach } from '@jest/globals';
 import { ApiService } from '../../js/utils/api.js';
-import { API_CONFIG, MESSAGES, SYSTEM_PROMPTS, STORAGE_CONFIG } from '../../js/utils/config.js';
+import { STORAGE_CONFIG } from '../../js/utils/config.js';
 
 describe('ApiService', () => {
     let apiService;
@@ -9,7 +9,7 @@ describe('ApiService', () => {
     beforeEach(() => {
         // Mock fetch
         mockFetch = jest.fn();
-        global.fetch = mockFetch;
+        globalThis.fetch = mockFetch;
         
         // Setup Chrome API mock for specific tests
         chrome.storage.local.get.mockImplementation((keys, callback) => {

@@ -1,6 +1,7 @@
 import { ApiService } from '../utils/api.js';
 import { StorageService } from '../utils/storage.js';
-import { UI_ELEMENTS, MESSAGES } from '../utils/config.js';
+import { UI_ELEMENTS, MESSAGES, API_CONFIG } from '../utils/config.js';
+import { marked } from 'marked';
 
 export class AiChat {
     constructor() {
@@ -8,6 +9,18 @@ export class AiChat {
         this.storageService = new StorageService();
         this.initializeElements();
         this.initializeEventListeners();
+        this.configureMarked();
+    }
+
+    configureMarked() {
+        // Configure marked options for better rendering
+        marked.setOptions({
+            breaks: true,  // Convert \n to <br>
+            gfm: true,     // GitHub Flavored Markdown
+            headerIds: true,
+            mangle: false,
+            sanitize: false
+        });
     }
 
     initializeElements() {
@@ -18,6 +31,7 @@ export class AiChat {
         this.resultContainer = document.getElementById(UI_ELEMENTS.CHAT_RESULT_CONTAINER);
         this.result = document.getElementById(UI_ELEMENTS.CHAT_RESULT);
         this.copyButton = document.getElementById(UI_ELEMENTS.CHAT_COPY_BUTTON);
+        this.charCount = document.getElementById('aiChatCharCount');
     }
 
     initializeEventListeners() {
@@ -32,6 +46,7 @@ export class AiChat {
         // Show/hide clear button based on input
         this.inputText.addEventListener('input', () => {
             this.updateClearButtonVisibility();
+            this.updateCharCount();
         });
 
         // Send button functionality
@@ -50,7 +65,9 @@ export class AiChat {
         // Copy button functionality
         this.copyButton.addEventListener('click', async () => {
             try {
-                await navigator.clipboard.writeText(this.result.textContent);
+                // Copy the original markdown text, not the rendered HTML
+                const markdownText = this.result.dataset.markdown || this.result.textContent;
+                await navigator.clipboard.writeText(markdownText);
                 this.copyButton.classList.add('copied');
                 setTimeout(() => {
                     this.copyButton.classList.remove('copied');
@@ -65,10 +82,33 @@ export class AiChat {
         this.clearButton.style.display = this.inputText.value.length > 0 ? 'flex' : 'none';
     }
 
+    updateCharCount() {
+        const currentLength = this.inputText.value.length;
+        const maxLength = API_CONFIG.MAX_INPUT_LENGTH;
+        this.charCount.textContent = `${currentLength} / ${maxLength}文字`;
+        
+        if (currentLength > maxLength * 0.9) {
+            this.charCount.style.color = '#ef4444';
+        } else if (currentLength > maxLength * 0.75) {
+            this.charCount.style.color = '#f59e0b';
+        } else {
+            this.charCount.style.color = '#6b7280';
+        }
+    }
+
     async sendMessage() {
         const text = this.inputText.value.trim();
         if (!text) {
             alert(MESSAGES.EMPTY_INPUT);
+            return;
+        }
+
+        // Check text length
+        if (text.length > API_CONFIG.MAX_INPUT_LENGTH) {
+            const message = MESSAGES.TEXT_TOO_LONG
+                .replace('{max}', API_CONFIG.MAX_INPUT_LENGTH)
+                .replace('{current}', text.length);
+            alert(message);
             return;
         }
 
@@ -78,19 +118,19 @@ export class AiChat {
         try {
             const response = await this.apiService.chat(text);
 
-            // Update UI
-            this.result.textContent = response;
+            // Render markdown to HTML
+            this.result.innerHTML = marked.parse(response);
+            // Store original markdown for copying
+            this.result.dataset.markdown = response;
             this.resultContainer.classList.remove('hidden');
 
-            // Save to history
-            await this.storageService.addToHistory({
-                type: 'chat',
-                question: text,
-                answer: response
-            });
+            // Note: History is only saved for grammar check, not for AI chat
 
         } catch (error) {
+            // Error messages don't need markdown rendering
+            this.result.innerHTML = '';
             this.result.textContent = `${MESSAGES.ERROR_PREFIX}${error.message}`;
+            this.result.dataset.markdown = '';
             this.resultContainer.classList.remove('hidden');
         } finally {
             this.loadingSpinner.classList.add('hidden');
